@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-drive
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamidrive.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-drive")
+  (:iri-base "https://itonami.cloud/ns/itonami-drive#")
+
+  (class :itonami-drive/DriveWorkspace
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-drive/DomainGovernedArtifact])
+    (:primary-key :itonami-drive/entityId)
+    (:required [:itonami-drive/entityId :itonami-drive/workspaceLabel :itonami-drive/storeBackend :itonami-drive/isActive])
+    (:invariant "Exactly one root exists per workspace; no item may be parentless except the root.")
+    (:meaning "Root anchor for the single-rooted keyword tree"))
+
+  (class :itonami-drive/DriveItem
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-drive/DomainGovernedArtifact])
+    (:primary-key :itonami-drive/entityId)
+    (:required [:itonami-drive/entityId :itonami-drive/itemKeyword :itonami-drive/itemKind :itonami-drive/contentRef :itonami-drive/depthLevel :itonami-drive/lastModified])
+    (:invariant "No two items within the same tree may share the same keyword.")
+    (:meaning "Unique keyword label for each tree item"))
+
+  (class :itonami-drive/DriveStore
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-drive/DomainGovernedArtifact])
+    (:primary-key :itonami-drive/entityId)
+    (:required [:itonami-drive/entityId :itonami-drive/storeType :itonami-drive/capacityBytes :itonami-drive/isPersistent :itonami-drive/lastWriteAt])
+    (:invariant "Two items holding identical bytes share one reference; write-item rejects a reference already in use.")
+    (:meaning "Byte-derived reference enabling deduplication"))
+
+  (class :itonami-drive/DriveValidationRule
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-drive/DomainGovernedArtifact])
+    (:primary-key :itonami-drive/entityId)
+    (:required [:itonami-drive/entityId :itonami-drive/ruleName :itonami-drive/ruleDescription :itonami-drive/isEnabled :itonami-drive/severityLevel])
+    (:invariant "The byte shape crossing IObjectStore is not drive's to define; kotoba.bytes owns the word.")
+    (:meaning "Contract boundary between drive and kotoba.bytes"))
+
+  (class :itonami-drive/DriveConformanceTest
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-drive/DomainGovernedArtifact])
+    (:primary-key :itonami-drive/entityId)
+    (:required [:itonami-drive/entityId :itonami-drive/testName :itonami-drive/expectedOutcome :itonami-drive/treeSize :itonami-drive/lastRunAt])
+    (:invariant "Updates are persistent and both runtimes must produce identical conformance results.")
+    (:meaning "Shared graph executed by both Web and typed Wasm runtimes"))
+
+  (relation :itonami-drive/workspaceContainsItem
+    (:from :itonami-drive/DriveWorkspace)
+    (:to :itonami-drive/DriveItem)
+    (:foreign-key :itonami-drive/entityId))
+
+  (relation :itonami-drive/workspaceUsesStore
+    (:from :itonami-drive/DriveWorkspace)
+    (:to :itonami-drive/DriveStore)
+    (:foreign-key :itonami-drive/entityId))
+
+  (relation :itonami-drive/storeEnforcesRule
+    (:from :itonami-drive/DriveStore)
+    (:to :itonami-drive/DriveValidationRule)
+    (:foreign-key :itonami-drive/entityId))
+
+  (relation :itonami-drive/ruleCoveredByTest
+    (:from :itonami-drive/DriveValidationRule)
+    (:to :itonami-drive/DriveConformanceTest)
+    (:foreign-key :itonami-drive/entityId))
+
+  (action :itonami-drive/create-drive-workspace
+    (:target :itonami-drive/DriveWorkspace)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Instantiate a new bounded workspace root with a chosen store backend."))
+
+  (action :itonami-drive/file-drive-item
+    (:target :itonami-drive/DriveItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add a new folder or file node under a parent item, enforcing the eight-item tree limit."))
+
+  (action :itonami-drive/promote-drive-item
+    (:target :itonami-drive/DriveItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Change an item's kind or reassign its content reference within the bounded profile."))
+
+  (action :itonami-drive/toggle-validation-rule
+    (:target :itonami-drive/DriveValidationRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enable or disable a specific bounded-profile invariant."))
+
+  (action :itonami-drive/run-conformance-test
+    (:target :itonami-drive/DriveConformanceTest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a Kotoba conformance test case against the current validation rule set."))
+
+)

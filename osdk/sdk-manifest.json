@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-drive-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiDrive",
+  "ontologySha256": "d9ecf6ec9cc3fc972312a30d54146672a541d61451f91f015b3a152ce7686647",
+  "ontologyMetadataSha256": "ed6655e21d98c15d043d49ed2cd3c683f695f4b05673af47605b628a2dd7c45b",
+  "sdkTreeSha256": "32fc03a3f4b1058cebe201d62102f192dbbf857cb6c0914f5d8a0219d72d3bdb",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "64119cfc2c9a77ffa41b98129771baaa1001e4f5ee4ffd560c26a33ede084c61"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f5e57f5ca3c2fe71e781dd7efb6f7452f27a98bac6426602830092f46fdd56bd"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "719cda847782043077eb4a62fcdb8c281802c64f197fc67003b99eba3a32c141"
+    },
+    {
+      "path": "sdk/ontology/actions/createDriveWorkspace.ts",
+      "sha256": "2b899317dd578ea22c5d9e7f3297e5b6e357c1298f36c1fa4fa955112f76215f"
+    },
+    {
+      "path": "sdk/ontology/actions/fileDriveItem.ts",
+      "sha256": "dd6dc6a17fba069c528f84b73117d9b4d349c2be38d27c07b6227a6f4eb405c4"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteDriveItem.ts",
+      "sha256": "f76c8539d8dcfde4dec954e36f47a5fc407f89737ecd11fb5b4fbb32085911ca"
+    },
+    {
+      "path": "sdk/ontology/actions/runConformanceTest.ts",
+      "sha256": "9e3489475831b03a24ed199f8f98bdd39c0877fce488379d1e98927fbfd0f18b"
+    },
+    {
+      "path": "sdk/ontology/actions/toggleValidationRule.ts",
+      "sha256": "e71327a72283c1155765f4009fe209c8b75b44d52483390eaa35dd35b65402d9"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "563e5ae1332a0814ac23c562361e592743b043f4b65c2e8f36bef7980606dd7e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "e4e332c27bb0466601492dbf41e8c00334b1a7483414e729b3a47e5f1bfc1b24"
+    },
+    {
+      "path": "sdk/ontology/objects/DriveConformanceTest.ts",
+      "sha256": "ece7f6c36db951b805fe19a6bc83fead56625359b22da068cc932ec3b4951431"
+    },
+    {
+      "path": "sdk/ontology/objects/DriveItem.ts",
+      "sha256": "dead91866a6f37f77ce1caf728fdef2000bc57511b02e301b2136a8ceffa0a18"
+    },
+    {
+      "path": "sdk/ontology/objects/DriveStore.ts",
+      "sha256": "054d47e1de1b5453dbcae39a7af3ec49239b607ed55cd3da565c5f7d7a40dac5"
+    },
+    {
+      "path": "sdk/ontology/objects/DriveValidationRule.ts",
+      "sha256": "070b2b05b4490abaaef599ee852a956fc223c183f53ad67a77fbf582a44379d8"
+    },
+    {
+      "path": "sdk/ontology/objects/DriveWorkspace.ts",
+      "sha256": "ae96f5a587fcbb9a05d6e30659138ba8ff45be673d71ce295b950f139167fe4e"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
