@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteDriveItem {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contentRef: {
-      displayName: 'ContentRef';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentHash: {
+      displayName: 'ContentHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,6 +59,12 @@ export namespace promoteDriveItem {
       nullable: false;
       type: 'string';
     };
+    isOrphan: {
+      displayName: 'IsOrphan';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     itemKeyword: {
       displayName: 'ItemKeyword';
       multiplicity: false;
@@ -71,6 +83,18 @@ export namespace promoteDriveItem {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -86,10 +110,12 @@ export namespace promoteDriveItem {
   };
 
   /**
-   * Change an item's kind or reassign its content reference within the bounded profile.
+   * Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.
    */
   export interface Params {
-    readonly contentRef: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentHash: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +129,17 @@ export namespace promoteDriveItem {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isOrphan?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly itemKeyword: ActionParam.PrimitiveType<'string'>;
 
     readonly itemKind: ActionParam.PrimitiveType<'string'>;
 
     readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace promoteDriveItem {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Change an item's kind or reassign its content reference within the bounded profile.
+     * Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteDriveItem.Params,
@@ -132,29 +164,33 @@ export namespace promoteDriveItem {
 }
 
 /**
- * Change an item's kind or reassign its content reference within the bounded profile.
+ * Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contentRef
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentHash
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} [depthLevel]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOrphan]
  * @param {ActionParam.PrimitiveType<"string">} itemKeyword
  * @param {ActionParam.PrimitiveType<"string">} itemKind
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteDriveItem extends ActionDefinition<promoteDriveItem.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteDriveItem';
-    description: "Change an item's kind or reassign its content reference within the bounded profile.";
+    description: 'Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.';
     displayName: 'Promote Drive Item';
     modifiedEntities: {
       DriveItem: {

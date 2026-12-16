@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileDriveItem {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contentRef: {
-      displayName: 'ContentRef';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentHash: {
+      displayName: 'ContentHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,6 +59,12 @@ export namespace fileDriveItem {
       nullable: false;
       type: 'string';
     };
+    isOrphan: {
+      displayName: 'IsOrphan';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     itemKeyword: {
       displayName: 'ItemKeyword';
       multiplicity: false;
@@ -71,6 +83,18 @@ export namespace fileDriveItem {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -86,10 +110,12 @@ export namespace fileDriveItem {
   };
 
   /**
-   * Add a new folder or file node under a parent item, enforcing the eight-item tree limit.
+   * Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.
    */
   export interface Params {
-    readonly contentRef: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentHash: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +129,17 @@ export namespace fileDriveItem {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isOrphan?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly itemKeyword: ActionParam.PrimitiveType<'string'>;
 
     readonly itemKind: ActionParam.PrimitiveType<'string'>;
 
     readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace fileDriveItem {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Add a new folder or file node under a parent item, enforcing the eight-item tree limit.
+     * Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileDriveItem.Params,
@@ -132,29 +164,33 @@ export namespace fileDriveItem {
 }
 
 /**
- * Add a new folder or file node under a parent item, enforcing the eight-item tree limit.
+ * Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contentRef
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentHash
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} [depthLevel]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isOrphan]
  * @param {ActionParam.PrimitiveType<"string">} itemKeyword
  * @param {ActionParam.PrimitiveType<"string">} itemKind
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface fileDriveItem extends ActionDefinition<fileDriveItem.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileDriveItem';
-    description: 'Add a new folder or file node under a parent item, enforcing the eight-item tree limit.';
+    description: 'Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.';
     displayName: 'File Drive Item';
     modifiedEntities: {
       DriveItem: {

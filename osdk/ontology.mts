@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-drive under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,19 +128,22 @@ export const objDriveWorkspace = defineObject({
   apiName: "DriveWorkspace",
   displayName: "Drive Workspace",
   pluralDisplayName: "Drive Workspaces",
-  description: "Top-level workspace root that anchors a bounded tree of at most eight keyword-identified items.",
+  description: "A top-level workspace that owns a single-rooted bounded tree of drive items. Each workspace enforces the eight-folder depth limit and acts as the root container for all child items",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workspaceLabel: str(),
-    storeBackend: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    workspaceName: str(),
+    rootKeyword: str(),
+    maxDepth: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -106,7 +153,7 @@ export const objDriveItem = defineObject({
   apiName: "DriveItem",
   displayName: "Drive Item",
   pluralDisplayName: "Drive Items",
-  description: "A single node in the bounded tree, representing either a folder or a file identified by a keyword.",
+  description: "A node in the bounded drive tree, representing either a folder or a file. Items are identified by keyword and must have exactly one parent (except the root).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -114,13 +161,17 @@ export const objDriveItem = defineObject({
     entityId: str(),
     itemKeyword: str(),
     itemKind: str(),
-    contentRef: str(),
+    contentHash: str(),
     depthLevel: int(),
+    isOrphan: bool(),
     lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,20 +181,23 @@ export const objDriveStore = defineObject({
   apiName: "DriveStore",
   displayName: "Drive Store",
   pluralDisplayName: "Drive Stores",
-  description: "An IObjectStore implementation instance that persists or holds the byte shape for drive items.",
+  description: "The backing persistence layer for a drive workspace, supporting either filesystem or in-memory storage backends as defined in the CLJC oracle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    storeType: str(),
-    capacityBytes: int(),
+    storeBackend: str(),
     isPersistent: bool(),
-    lastWriteAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalItemCount: int(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,20 +207,22 @@ export const objDriveValidationRule = defineObject({
   apiName: "DriveValidationRule",
   displayName: "Drive Validation Rule",
   pluralDisplayName: "Drive Validation Rules",
-  description: "A bounded-profile invariant enforced by the Kotoba conformance graph (e.g., no self-links, no cycles, no over-limit trees).",
+  description: "A declarative rule governing the bounded-tree conformance graph, such as rejecting missing parents, file-as-parent, self-links, or over-limit trees.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     ruleName: str(),
-    ruleDescription: str(),
+    ruleCategory: str(),
     isEnabled: bool(),
-    severityLevel: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,7 +232,7 @@ export const objDriveConformanceTest = defineObject({
   apiName: "DriveConformanceTest",
   displayName: "Drive Conformance Test",
   pluralDisplayName: "Drive Conformance Tests",
-  description: "A Kotoba conformance test case that exercises the bounded tree graph against validation rules.",
+  description: "A test case that exercises the bounded-tree conformance graph against a set of validation rules, verifying that both Web and typed Wasm produce identical results.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -184,12 +240,16 @@ export const objDriveConformanceTest = defineObject({
     entityId: str(),
     testName: str(),
     expectedOutcome: str(),
-    treeSize: int(),
+    isCrossRuntime: bool(),
     lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    passRate: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -200,9 +260,9 @@ export const linkWorkspaceContainsItem = defineLink({
   one: {
     object: objDriveWorkspace,
     metadata: {
-      apiName: "rootItems",
-      displayName: "rootItems",
-      pluralDisplayName: "rootItems",
+      apiName: "childItems",
+      displayName: "childItems",
+      pluralDisplayName: "childItems",
       visibility: "NORMAL",
     },
   },
@@ -218,86 +278,132 @@ export const linkWorkspaceContainsItem = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWorkspaceUsesStore = defineLink({
-  apiName: "workspaceUsesStore",
+export const linkWorkspaceBackedByStore = defineLink({
+  apiName: "workspaceBackedByStore",
   one: {
     object: objDriveWorkspace,
     metadata: {
-      apiName: "linkedStores",
-      displayName: "linkedStores",
-      pluralDisplayName: "linkedStores",
+      apiName: "backingStores",
+      displayName: "backingStores",
+      pluralDisplayName: "backingStores",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDriveStore,
     metadata: {
-      apiName: "backingWorkspace",
-      displayName: "backingWorkspace",
-      pluralDisplayName: "backingWorkspace",
+      apiName: "supportedWorkspace",
+      displayName: "supportedWorkspace",
+      pluralDisplayName: "supportedWorkspace",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStoreEnforcesRule = defineLink({
-  apiName: "storeEnforcesRule",
+export const linkValidationRuleAppliesToWorkspace = defineLink({
+  apiName: "validationRuleAppliesToWorkspace",
   one: {
-    object: objDriveStore,
+    object: objDriveValidationRule,
     metadata: {
-      apiName: "appliedRules",
-      displayName: "appliedRules",
-      pluralDisplayName: "appliedRules",
+      apiName: "governedWorkspaces",
+      displayName: "governedWorkspaces",
+      pluralDisplayName: "governedWorkspaces",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDriveValidationRule,
+    object: objDriveWorkspace,
     metadata: {
-      apiName: "enforcingStore",
-      displayName: "enforcingStore",
-      pluralDisplayName: "enforcingStore",
+      apiName: "governingRule",
+      displayName: "governingRule",
+      pluralDisplayName: "governingRule",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRuleCoveredByTest = defineLink({
-  apiName: "ruleCoveredByTest",
+export const linkConformanceTestExercisesRule = defineLink({
+  apiName: "conformanceTestExercisesRule",
   one: {
-    object: objDriveValidationRule,
-    metadata: {
-      apiName: "coveringTests",
-      displayName: "coveringTests",
-      pluralDisplayName: "coveringTests",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objDriveConformanceTest,
     metadata: {
-      apiName: "testedRule",
-      displayName: "testedRule",
-      pluralDisplayName: "testedRule",
+      apiName: "exercisedRules",
+      displayName: "exercisedRules",
+      pluralDisplayName: "exercisedRules",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDriveValidationRule,
+    metadata: {
+      apiName: "exercisingTest",
+      displayName: "exercisingTest",
+      pluralDisplayName: "exercisingTest",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "driveBoundedTreeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "driveBoundedTreeGovernedRecords",
+      displayName: "driveBoundedTreeGovernedRecords",
+      pluralDisplayName: "driveBoundedTreeGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDriveWorkspace,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "driveBoundedTreeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "driveBoundedTreeDomainItems",
+      displayName: "driveBoundedTreeDomainItems",
+      pluralDisplayName: "driveBoundedTreeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDriveWorkspace,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCreateDriveWorkspace = defineCreateObjectAction({
   objectType: objDriveWorkspace,
   apiName: "create-drive-workspace",
   displayName: "Create Drive Workspace",
-  description: "Instantiate a new bounded workspace root with a chosen store backend.",
+  description: "Provisions a new drive workspace with a root keyword, depth limit, and egress posture, initializing the bounded-tree conformance graph.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workspaceLabel: reqStr(),
-    storeBackend: reqStr(),
-    isActive: reqBool(),
+    workspaceName: reqStr(),
+    rootKeyword: reqStr(),
+    maxDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -310,13 +416,13 @@ export const actionFileDriveItem = defineCreateObjectAction({
   objectType: objDriveItem,
   apiName: "file-drive-item",
   displayName: "File Drive Item",
-  description: "Add a new folder or file node under a parent item, enforcing the eight-item tree limit.",
+  description: "Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     itemKeyword: reqStr(),
     itemKind: reqStr(),
-    contentRef: reqStr(),
+    contentHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -329,32 +435,13 @@ export const actionPromoteDriveItem = defineCreateObjectAction({
   objectType: objDriveItem,
   apiName: "promote-drive-item",
   displayName: "Promote Drive Item",
-  description: "Change an item's kind or reassign its content reference within the bounded profile.",
+  description: "Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     itemKeyword: reqStr(),
     itemKind: reqStr(),
-    contentRef: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionToggleValidationRule = defineCreateObjectAction({
-  objectType: objDriveValidationRule,
-  apiName: "toggle-validation-rule",
-  displayName: "Toggle Validation Rule",
-  description: "Enable or disable a specific bounded-profile invariant.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    ruleName: reqStr(),
-    ruleDescription: reqStr(),
-    isEnabled: reqBool(),
+    contentHash: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -367,13 +454,32 @@ export const actionRunConformanceTest = defineCreateObjectAction({
   objectType: objDriveConformanceTest,
   apiName: "run-conformance-test",
   displayName: "Run Conformance Test",
-  description: "Execute a Kotoba conformance test case against the current validation rule set.",
+  description: "Executes a conformance test against the current validation rule set, verifying identical behavior across Web and typed Wasm runtimes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     testName: reqStr(),
     expectedOutcome: reqStr(),
-    treeSize: reqInt(),
+    isCrossRuntime: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionToggleValidationRule = defineCreateObjectAction({
+  objectType: objDriveValidationRule,
+  apiName: "toggle-validation-rule",
+  displayName: "Toggle Validation Rule",
+  description: "Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    ruleName: reqStr(),
+    ruleCategory: reqStr(),
+    isEnabled: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
