@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DriveStore } from './DriveStore.js';
+import type { DriveWorkspace } from './DriveWorkspace.js';
 import type { DriveConformanceTest } from './DriveConformanceTest.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,24 +18,32 @@ import type {
 
 export namespace DriveValidationRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isEnabled'
-    | 'ruleDescription'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleCategory'
     | 'ruleName'
-    | 'severityLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveringTests: DriveConformanceTest.ObjectSet;
-    readonly enforcingStore: $SingleLinkAccessor<DriveStore>;
+    readonly exercisingTest: $SingleLinkAccessor<DriveConformanceTest>;
+    readonly governedWorkspaces: DriveWorkspace.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +83,27 @@ export namespace DriveValidationRule {
     /**
      *   property status: active
      *
-     *   display name: 'RuleDescription'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ruleDescription: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleCategory'
+     */
+    readonly ruleCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RuleName'
      */
     readonly ruleName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SeverityLevel'
-     */
-    readonly severityLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +146,7 @@ export interface DriveValidationRule extends $ObjectTypeDefinition {
     strictProps: DriveValidationRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriveValidationRule';
-    description: 'A bounded-profile invariant enforced by the Kotoba conformance graph (e.g., no self-links, no cycles, no over-limit trees).';
+    description: 'A declarative rule governing the bounded-tree conformance graph, such as rejecting missing parents, file-as-parent, self-links, or over-limit trees.';
     displayName: 'Drive Validation Rule';
     icon: {
       type: 'blueprint';
@@ -141,19 +155,25 @@ export interface DriveValidationRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveringTests: $ObjectMetadata.Link<DriveConformanceTest, true>;
-      enforcingStore: $ObjectMetadata.Link<DriveStore, false>;
+      exercisingTest: $ObjectMetadata.Link<DriveConformanceTest, false>;
+      governedWorkspaces: $ObjectMetadata.Link<DriveWorkspace, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +213,27 @@ export interface DriveValidationRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RuleDescription'
+       *   display name: 'OntologyVerificationState'
        */
-      ruleDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleCategory'
+       */
+      ruleCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RuleName'
        */
       ruleName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SeverityLevel'
-       */
-      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

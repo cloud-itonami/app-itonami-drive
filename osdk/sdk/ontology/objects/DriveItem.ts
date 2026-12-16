@@ -17,16 +17,20 @@ import type {
 
 export namespace DriveItem {
   export type PropertyKeys =
-    | 'contentRef'
+    | 'canonicalTargetId'
+    | 'contentHash'
     | 'createdAt'
     | 'depthLevel'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isOrphan'
     | 'itemKeyword'
     | 'itemKind'
     | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +42,15 @@ export namespace DriveItem {
     /**
      *   property status: active
      *
-     *   display name: 'ContentRef'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentRef: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentHash'
+     */
+    readonly contentHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +90,12 @@ export namespace DriveItem {
     /**
      *   property status: active
      *
+     *   display name: 'IsOrphan'
+     */
+    readonly isOrphan: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ItemKeyword'
      */
     readonly itemKeyword: $PropType['string'] | undefined;
@@ -95,6 +111,18 @@ export namespace DriveItem {
      *   display name: 'LastModified'
      */
     readonly lastModified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface DriveItem extends $ObjectTypeDefinition {
     strictProps: DriveItem.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriveItem';
-    description: 'A single node in the bounded tree, representing either a folder or a file identified by a keyword.';
+    description: 'A node in the bounded drive tree, representing either a folder or a file. Items are identified by keyword and must have exactly one parent (except the root).';
     displayName: 'Drive Item';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface DriveItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentWorkspace: $ObjectMetadata.Link<DriveWorkspace, false>;
@@ -161,9 +189,15 @@ export interface DriveItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContentRef'
+       *   display name: 'CanonicalTargetId'
        */
-      contentRef: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentHash'
+       */
+      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,6 +237,12 @@ export interface DriveItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsOrphan'
+       */
+      isOrphan: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ItemKeyword'
        */
       itemKeyword: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,6 +258,18 @@ export interface DriveItem extends $ObjectTypeDefinition {
        *   display name: 'LastModified'
        */
       lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

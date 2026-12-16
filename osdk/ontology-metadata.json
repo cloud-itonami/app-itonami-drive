@@ -2,7 +2,7 @@
   "actionTypes": {
     "create-drive-workspace": {
       "apiName": "create-drive-workspace",
-      "description": "Instantiate a new bounded workspace root with a chosen store backend.",
+      "description": "Provisions a new drive workspace with a root keyword, depth limit, and egress posture, initializing the bounded-tree conformance graph.",
       "displayName": "Create Drive Workspace",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,21 +109,39 @@
             }
           }
         },
-        "isActive": {
+        "maxDepth": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "MaxDepth",
           "required": true,
           "typeClasses": []
         },
-        "storeBackend": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StoreBackend",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rootKeyword": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RootKeyword",
           "required": true,
           "typeClasses": []
         },
@@ -136,12 +163,12 @@
           "required": true,
           "typeClasses": []
         },
-        "workspaceLabel": {
+        "workspaceName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WorkspaceLabel",
+          "displayName": "WorkspaceName",
           "required": true,
           "typeClasses": []
         }
@@ -151,7 +178,7 @@
     },
     "file-drive-item": {
       "apiName": "file-drive-item",
-      "description": "Add a new folder or file node under a parent item, enforcing the eight-item tree limit.",
+      "description": "Creates or updates a drive item within a workspace tree, enforcing content-addressed reference deduplication and parent-link validity.",
       "displayName": "File Drive Item",
       "operations": [
         {
@@ -160,12 +187,21 @@
         }
       ],
       "parameters": {
-        "contentRef": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentRef",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentHash",
           "required": true,
           "typeClasses": []
         },
@@ -267,6 +303,15 @@
             }
           }
         },
+        "isOrphan": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsOrphan",
+          "required": false,
+          "typeClasses": []
+        },
         "itemKeyword": {
           "dataType": {
             "type": "string"
@@ -291,6 +336,24 @@
           },
           "description": "",
           "displayName": "LastModified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -318,7 +381,7 @@
     },
     "promote-drive-item": {
       "apiName": "promote-drive-item",
-      "description": "Change an item's kind or reassign its content reference within the bounded profile.",
+      "description": "Promotes a drive item to a higher depth level within the bounded tree, validating that the promotion does not exceed the eight-folder limit or create cycles.",
       "displayName": "Promote Drive Item",
       "operations": [
         {
@@ -327,12 +390,21 @@
         }
       ],
       "parameters": {
-        "contentRef": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentRef",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentHash",
           "required": true,
           "typeClasses": []
         },
@@ -434,6 +506,15 @@
             }
           }
         },
+        "isOrphan": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsOrphan",
+          "required": false,
+          "typeClasses": []
+        },
         "itemKeyword": {
           "dataType": {
             "type": "string"
@@ -461,6 +542,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -485,7 +584,7 @@
     },
     "run-conformance-test": {
       "apiName": "run-conformance-test",
-      "description": "Execute a Kotoba conformance test case against the current validation rule set.",
+      "description": "Executes a conformance test against the current validation rule set, verifying identical behavior across Web and typed Wasm runtimes.",
       "displayName": "Run Conformance Test",
       "operations": [
         {
@@ -494,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,6 +700,15 @@
             }
           }
         },
+        "isCrossRuntime": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsCrossRuntime",
+          "required": true,
+          "typeClasses": []
+        },
         "lastRunAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,21 +718,39 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "passRate": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "PassRate",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "testName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "TestName",
-          "required": true,
-          "typeClasses": []
-        },
-        "treeSize": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TreeSize",
           "required": true,
           "typeClasses": []
         },
@@ -643,7 +778,7 @@
     },
     "toggle-validation-rule": {
       "apiName": "toggle-validation-rule",
-      "description": "Enable or disable a specific bounded-profile invariant.",
+      "description": "Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.",
       "displayName": "Toggle Validation Rule",
       "operations": [
         {
@@ -652,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,12 +894,30 @@
           "required": true,
           "typeClasses": []
         },
-        "ruleDescription": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RuleDescription",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ruleCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RuleCategory",
           "required": true,
           "typeClasses": []
         },
@@ -766,15 +928,6 @@
           "description": "",
           "displayName": "RuleName",
           "required": true,
-          "typeClasses": []
-        },
-        "severityLevel": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SeverityLevel",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -802,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-drive under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DriveConformanceTest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -921,11 +1066,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "testedRule",
-          "cardinality": "ONE",
-          "displayName": "testedRule",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DriveValidationRule.rule-covered-by-test.DriveConformanceTest",
+          "apiName": "exercisedRules",
+          "cardinality": "MANY",
+          "displayName": "exercisedRules",
+          "linkTypeRid": "ri.DriveConformanceTest.conformance-test-exercises-rule.DriveValidationRule",
           "objectTypeApiName": "DriveValidationRule",
           "status": "ACTIVE"
         }
@@ -934,7 +1078,7 @@
         "aliases": [],
         "apiName": "DriveConformanceTest",
         "datasources": [],
-        "description": "A Kotoba conformance test case that exercises the bounded tree graph against validation rules.",
+        "description": "A test case that exercises the bounded-tree conformance graph against a set of validation rules, verifying that both Web and typed Wasm produce identical results.",
         "displayName": "Drive Conformance Test",
         "icon": {
           "color": "#2D72D2",
@@ -944,6 +1088,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DriveConformanceTest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1016,6 +1172,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isCrossRuntime": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsCrossRuntime",
+            "rid": "ri.DriveConformanceTest.isCrossRuntime",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "lastRunAt": {
             "dataType": {
               "type": "timestamp"
@@ -1028,24 +1196,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "testName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TestName",
-            "rid": "ri.DriveConformanceTest.testName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DriveConformanceTest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "treeSize": {
+          "passRate": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "TreeSize",
-            "rid": "ri.DriveConformanceTest.treeSize",
+            "displayName": "PassRate",
+            "rid": "ri.DriveConformanceTest.passRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DriveConformanceTest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "testName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TestName",
+            "rid": "ri.DriveConformanceTest.testName",
             "status": {
               "type": "active"
             },
@@ -1086,7 +1278,7 @@
     "DriveItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1108,7 +1300,7 @@
         "aliases": [],
         "apiName": "DriveItem",
         "datasources": [],
-        "description": "A single node in the bounded tree, representing either a folder or a file identified by a keyword.",
+        "description": "A node in the bounded drive tree, representing either a folder or a file. Items are identified by keyword and must have exactly one parent (except the root).",
         "displayName": "Drive Item",
         "icon": {
           "color": "#2D72D2",
@@ -1118,12 +1310,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contentRef": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentRef",
-            "rid": "ri.DriveItem.contentRef",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DriveItem.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentHash",
+            "rid": "ri.DriveItem.contentHash",
             "status": {
               "type": "active"
             },
@@ -1202,6 +1406,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isOrphan": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsOrphan",
+            "rid": "ri.DriveItem.isOrphan",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "itemKeyword": {
             "dataType": {
               "type": "string"
@@ -1232,6 +1448,30 @@
             },
             "displayName": "LastModified",
             "rid": "ri.DriveItem.lastModified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DriveItem.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DriveItem.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1272,7 +1512,7 @@
     "DriveStore": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1281,20 +1521,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "backingWorkspace",
+          "apiName": "supportedWorkspace",
           "cardinality": "ONE",
-          "displayName": "backingWorkspace",
+          "displayName": "supportedWorkspace",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DriveWorkspace.workspace-uses-store.DriveStore",
+          "linkTypeRid": "ri.DriveWorkspace.workspace-backed-by-store.DriveStore",
           "objectTypeApiName": "DriveWorkspace",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "appliedRules",
-          "cardinality": "MANY",
-          "displayName": "appliedRules",
-          "linkTypeRid": "ri.DriveStore.store-enforces-rule.DriveValidationRule",
-          "objectTypeApiName": "DriveValidationRule",
           "status": "ACTIVE"
         }
       ],
@@ -1302,7 +1534,7 @@
         "aliases": [],
         "apiName": "DriveStore",
         "datasources": [],
-        "description": "An IObjectStore implementation instance that persists or holds the byte shape for drive items.",
+        "description": "The backing persistence layer for a drive workspace, supporting either filesystem or in-memory storage backends as defined in the CLJC oracle.",
         "displayName": "Drive Store",
         "icon": {
           "color": "#2D72D2",
@@ -1312,12 +1544,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capacityBytes": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CapacityBytes",
-            "rid": "ri.DriveStore.capacityBytes",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DriveStore.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1396,24 +1628,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastWriteAt": {
+          "lastSyncedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastWriteAt",
-            "rid": "ri.DriveStore.lastWriteAt",
+            "displayName": "LastSyncedAt",
+            "rid": "ri.DriveStore.lastSyncedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "storeType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StoreType",
-            "rid": "ri.DriveStore.storeType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DriveStore.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DriveStore.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storeBackend": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StoreBackend",
+            "rid": "ri.DriveStore.storeBackend",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalItemCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalItemCount",
+            "rid": "ri.DriveStore.totalItemCount",
             "status": {
               "type": "active"
             },
@@ -1454,7 +1722,7 @@
     "DriveValidationRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1463,19 +1731,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "enforcingStore",
-          "cardinality": "ONE",
-          "displayName": "enforcingStore",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DriveStore.store-enforces-rule.DriveValidationRule",
-          "objectTypeApiName": "DriveStore",
+          "apiName": "governedWorkspaces",
+          "cardinality": "MANY",
+          "displayName": "governedWorkspaces",
+          "linkTypeRid": "ri.DriveValidationRule.validation-rule-applies-to-workspace.DriveWorkspace",
+          "objectTypeApiName": "DriveWorkspace",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coveringTests",
-          "cardinality": "MANY",
-          "displayName": "coveringTests",
-          "linkTypeRid": "ri.DriveValidationRule.rule-covered-by-test.DriveConformanceTest",
+          "apiName": "exercisingTest",
+          "cardinality": "ONE",
+          "displayName": "exercisingTest",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DriveConformanceTest.conformance-test-exercises-rule.DriveValidationRule",
           "objectTypeApiName": "DriveConformanceTest",
           "status": "ACTIVE"
         }
@@ -1484,7 +1752,7 @@
         "aliases": [],
         "apiName": "DriveValidationRule",
         "datasources": [],
-        "description": "A bounded-profile invariant enforced by the Kotoba conformance graph (e.g., no self-links, no cycles, no over-limit trees).",
+        "description": "A declarative rule governing the bounded-tree conformance graph, such as rejecting missing parents, file-as-parent, self-links, or over-limit trees.",
         "displayName": "Drive Validation Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1494,6 +1762,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DriveValidationRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1566,12 +1846,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ruleDescription": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RuleDescription",
-            "rid": "ri.DriveValidationRule.ruleDescription",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DriveValidationRule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DriveValidationRule.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ruleCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RuleCategory",
+            "rid": "ri.DriveValidationRule.ruleCategory",
             "status": {
               "type": "active"
             },
@@ -1584,18 +1888,6 @@
             },
             "displayName": "RuleName",
             "rid": "ri.DriveValidationRule.ruleName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "severityLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "SeverityLevel",
-            "rid": "ri.DriveValidationRule.severityLevel",
             "status": {
               "type": "active"
             },
@@ -1636,7 +1928,7 @@
     "DriveWorkspace": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1645,19 +1937,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "rootItems",
+          "apiName": "childItems",
           "cardinality": "MANY",
-          "displayName": "rootItems",
+          "displayName": "childItems",
           "linkTypeRid": "ri.DriveWorkspace.workspace-contains-item.DriveItem",
           "objectTypeApiName": "DriveItem",
           "status": "ACTIVE"
         },
         {
-          "apiName": "linkedStores",
+          "apiName": "backingStores",
           "cardinality": "MANY",
-          "displayName": "linkedStores",
-          "linkTypeRid": "ri.DriveWorkspace.workspace-uses-store.DriveStore",
+          "displayName": "backingStores",
+          "linkTypeRid": "ri.DriveWorkspace.workspace-backed-by-store.DriveStore",
           "objectTypeApiName": "DriveStore",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governingRule",
+          "cardinality": "ONE",
+          "displayName": "governingRule",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DriveValidationRule.validation-rule-applies-to-workspace.DriveWorkspace",
+          "objectTypeApiName": "DriveValidationRule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.drive-bounded-tree-to-repository-anchor.DriveWorkspace",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.drive-bounded-tree-to-canonical-parent.DriveWorkspace",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1665,7 +1984,7 @@
         "aliases": [],
         "apiName": "DriveWorkspace",
         "datasources": [],
-        "description": "Top-level workspace root that anchors a bounded tree of at most eight keyword-identified items.",
+        "description": "A top-level workspace that owns a single-rooted bounded tree of drive items. Each workspace enforces the eight-folder depth limit and acts as the root container for all child items",
         "displayName": "Drive Workspace",
         "icon": {
           "color": "#2D72D2",
@@ -1675,6 +1994,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DriveWorkspace.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1735,24 +2066,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "maxDepth": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "IsActive",
-            "rid": "ri.DriveWorkspace.isActive",
+            "displayName": "MaxDepth",
+            "rid": "ri.DriveWorkspace.maxDepth",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "storeBackend": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StoreBackend",
-            "rid": "ri.DriveWorkspace.storeBackend",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DriveWorkspace.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DriveWorkspace.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rootKeyword": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RootKeyword",
+            "rid": "ri.DriveWorkspace.rootKeyword",
             "status": {
               "type": "active"
             },
@@ -1783,12 +2138,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workspaceLabel": {
+          "workspaceName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WorkspaceLabel",
-            "rid": "ri.DriveWorkspace.workspaceLabel",
+            "displayName": "WorkspaceName",
+            "rid": "ri.DriveWorkspace.workspaceName",
             "status": {
               "type": "active"
             },
@@ -1801,54 +2156,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "driveBoundedTreeGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "driveBoundedTreeGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.drive-bounded-tree-to-repository-anchor.DriveWorkspace",
+          "objectTypeApiName": "DriveWorkspace",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "driveBoundedTreeDomainItems",
+          "cardinality": "MANY",
+          "displayName": "driveBoundedTreeDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.drive-bounded-tree-to-canonical-parent.DriveWorkspace",
+          "objectTypeApiName": "DriveWorkspace",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiDrive",
-    "description": "Bounded single-rooted tree ontology for keyword-identified folders and files with content-addressed references and persistent store semantics.",
-    "displayName": "Itonami Drive",
+    "description": "A Palantir Foundry ontology modelling a single-rooted, keyword-identified tree of drive workspaces, items, validation rules, and conformance tests, enforcing the bounded-tree invariants defined in the",
+    "displayName": "Drive Bounded Tree Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-drive-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

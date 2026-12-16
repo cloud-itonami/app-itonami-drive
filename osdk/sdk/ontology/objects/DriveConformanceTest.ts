@@ -17,23 +17,33 @@ import type {
 
 export namespace DriveConformanceTest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expectedOutcome'
     | 'governanceStatus'
+    | 'isCrossRuntime'
     | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'passRate'
+    | 'repositoryAnchorId'
     | 'testName'
-    | 'treeSize'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly testedRule: $SingleLinkAccessor<DriveValidationRule>;
+    readonly exercisedRules: DriveValidationRule.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,39 @@ export namespace DriveConformanceTest {
     /**
      *   property status: active
      *
+     *   display name: 'IsCrossRuntime'
+     */
+    readonly isCrossRuntime: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LastRunAt'
      */
     readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly testName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TreeSize'
+     *   display name: 'PassRate'
      */
-    readonly treeSize: $PropType['integer'] | undefined;
+    readonly passRate: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestName'
+     */
+    readonly testName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface DriveConformanceTest extends $ObjectTypeDefinition {
     strictProps: DriveConformanceTest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriveConformanceTest';
-    description: 'A Kotoba conformance test case that exercises the bounded tree graph against validation rules.';
+    description: 'A test case that exercises the bounded-tree conformance graph against a set of validation rules, verifying that both Web and typed Wasm produce identical results.';
     displayName: 'Drive Conformance Test';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface DriveConformanceTest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      testedRule: $ObjectMetadata.Link<DriveValidationRule, false>;
+      exercisedRules: $ObjectMetadata.Link<DriveValidationRule, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +224,39 @@ export interface DriveConformanceTest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsCrossRuntime'
+       */
+      isCrossRuntime: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LastRunAt'
        */
       lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestName'
+       *   display name: 'OntologyVerificationState'
        */
-      testName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TreeSize'
+       *   display name: 'PassRate'
        */
-      treeSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestName'
+       */
+      testName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

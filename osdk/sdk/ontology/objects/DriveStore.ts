@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DriveWorkspace } from './DriveWorkspace.js';
-import type { DriveValidationRule } from './DriveValidationRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,32 @@ import type {
 
 export namespace DriveStore {
   export type PropertyKeys =
-    | 'capacityBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPersistent'
-    | 'lastWriteAt'
-    | 'storeType'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'storeBackend'
+    | 'totalItemCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appliedRules: DriveValidationRule.ObjectSet;
-    readonly backingWorkspace: $SingleLinkAccessor<DriveWorkspace>;
+    readonly supportedWorkspace: $SingleLinkAccessor<DriveWorkspace>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityBytes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityBytes: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +82,33 @@ export namespace DriveStore {
     /**
      *   property status: active
      *
-     *   display name: 'LastWriteAt'
+     *   display name: 'LastSyncedAt'
      */
-    readonly lastWriteAt: $PropType['timestamp'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StoreType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly storeType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StoreBackend'
+     */
+    readonly storeBackend: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalItemCount'
+     */
+    readonly totalItemCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface DriveStore extends $ObjectTypeDefinition {
     strictProps: DriveStore.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriveStore';
-    description: 'An IObjectStore implementation instance that persists or holds the byte shape for drive items.';
+    description: 'The backing persistence layer for a drive workspace, supporting either filesystem or in-memory storage backends as defined in the CLJC oracle.';
     displayName: 'Drive Store';
     icon: {
       type: 'blueprint';
@@ -141,14 +160,13 @@ export interface DriveStore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliedRules: $ObjectMetadata.Link<DriveValidationRule, true>;
-      backingWorkspace: $ObjectMetadata.Link<DriveWorkspace, false>;
+      supportedWorkspace: $ObjectMetadata.Link<DriveWorkspace, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +175,9 @@ export interface DriveStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityBytes'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +217,33 @@ export interface DriveStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastWriteAt'
+       *   display name: 'LastSyncedAt'
        */
-      lastWriteAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StoreType'
+       *   display name: 'OntologyVerificationState'
        */
-      storeType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StoreBackend'
+       */
+      storeBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalItemCount'
+       */
+      totalItemCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

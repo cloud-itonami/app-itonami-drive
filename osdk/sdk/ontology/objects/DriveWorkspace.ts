@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DriveItem } from './DriveItem.js';
 import type { DriveStore } from './DriveStore.js';
+import type { DriveValidationRule } from './DriveValidationRule.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,23 +21,35 @@ import type {
 
 export namespace DriveWorkspace {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'storeBackend'
+    | 'maxDepth'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rootKeyword'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workspaceLabel';
+    | 'workspaceName';
 
   export interface Links {
-    readonly linkedStores: DriveStore.ObjectSet;
-    readonly rootItems: DriveItem.ObjectSet;
+    readonly backingStores: DriveStore.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly childItems: DriveItem.ObjectSet;
+    readonly governingRule: $SingleLinkAccessor<DriveValidationRule>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +83,27 @@ export namespace DriveWorkspace {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MaxDepth'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly maxDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StoreBackend'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly storeBackend: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootKeyword'
+     */
+    readonly rootKeyword: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +119,9 @@ export namespace DriveWorkspace {
     /**
      *   property status: active
      *
-     *   display name: 'WorkspaceLabel'
+     *   display name: 'WorkspaceName'
      */
-    readonly workspaceLabel: $PropType['string'] | undefined;
+    readonly workspaceName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -125,7 +152,7 @@ export interface DriveWorkspace extends $ObjectTypeDefinition {
     strictProps: DriveWorkspace.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriveWorkspace';
-    description: 'Top-level workspace root that anchors a bounded tree of at most eight keyword-identified items.';
+    description: 'A top-level workspace that owns a single-rooted bounded tree of drive items. Each workspace enforces the eight-folder depth limit and acts as the root container for all child items';
     displayName: 'Drive Workspace';
     icon: {
       type: 'blueprint';
@@ -134,19 +161,28 @@ export interface DriveWorkspace extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      linkedStores: $ObjectMetadata.Link<DriveStore, true>;
-      rootItems: $ObjectMetadata.Link<DriveItem, true>;
+      backingStores: $ObjectMetadata.Link<DriveStore, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      childItems: $ObjectMetadata.Link<DriveItem, true>;
+      governingRule: $ObjectMetadata.Link<DriveValidationRule, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +216,27 @@ export interface DriveWorkspace extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MaxDepth'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      maxDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StoreBackend'
+       *   display name: 'OntologyVerificationState'
        */
-      storeBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootKeyword'
+       */
+      rootKeyword: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +252,9 @@ export interface DriveWorkspace extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkspaceLabel'
+       *   display name: 'WorkspaceName'
        */
-      workspaceLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      workspaceName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DriveWorkspace';
     status: 'ACTIVE';

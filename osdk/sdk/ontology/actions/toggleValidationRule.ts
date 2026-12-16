@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace toggleValidationRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,8 +53,20 @@ export namespace toggleValidationRule {
       nullable: false;
       type: 'boolean';
     };
-    ruleDescription: {
-      displayName: 'RuleDescription';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleCategory: {
+      displayName: 'RuleCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -58,12 +76,6 @@ export namespace toggleValidationRule {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    severityLevel: {
-      displayName: 'SeverityLevel';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +92,11 @@ export namespace toggleValidationRule {
   };
 
   /**
-   * Enable or disable a specific bounded-profile invariant.
+   * Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +109,13 @@ export namespace toggleValidationRule {
 
     readonly isEnabled: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly ruleDescription: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly ruleName: ActionParam.PrimitiveType<'string'>;
-
-    readonly severityLevel?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace toggleValidationRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enable or disable a specific bounded-profile invariant.
+     * Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: toggleValidationRule.Params,
@@ -124,28 +140,30 @@ export namespace toggleValidationRule {
 }
 
 /**
- * Enable or disable a specific bounded-profile invariant.
+ * Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isEnabled
- * @param {ActionParam.PrimitiveType<"string">} ruleDescription
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleCategory
  * @param {ActionParam.PrimitiveType<"string">} ruleName
- * @param {ActionParam.PrimitiveType<"integer">} [severityLevel]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface toggleValidationRule extends ActionDefinition<toggleValidationRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'toggleValidationRule';
-    description: 'Enable or disable a specific bounded-profile invariant.';
+    description: 'Enables or disables a validation rule in the conformance graph, updating the validation digest to reflect the new rule set.';
     displayName: 'Toggle Validation Rule';
     modifiedEntities: {
       DriveValidationRule: {
